@@ -258,10 +258,8 @@ class PDFAccessibility(Stack):
         # Define the Add Title Lambda function
         host_machine = platform.machine().lower()
         print("Architecture of Machine:",host_machine)
-        if "arm" in host_machine:
-            lambda_arch = lambda_.Architecture.ARM_64
-        else:
-            lambda_arch = lambda_.Architecture.X86_64
+        # Pinned to x86_64 to match deployed functions; host-based ARM pick broke Apple Silicon deploys
+        lambda_arch = lambda_.Architecture.X86_64
 
         add_title_lambda = lambda_.Function(
             self, 'AddTitleLambda',
@@ -300,7 +298,7 @@ class PDFAccessibility(Stack):
         a11y_precheck = lambda_.Function(
             self,'accessibility_checker_before_remidiation',
             function_name=f"{name_prefix}-a11y-precheck",
-            runtime=lambda_.Runtime.PYTHON_3_10,
+            runtime=lambda_.Runtime.PYTHON_3_14,
             handler='main.lambda_handler',
             code=lambda_.Code.from_docker_build('lambda/accessibility_checker_before_remidiation'),
             timeout=Duration.seconds(900),
@@ -331,7 +329,7 @@ class PDFAccessibility(Stack):
         a11y_postcheck = lambda_.Function(
             self,'accessibility_checker_after_remidiation',
             function_name=f"{name_prefix}-a11y-postcheck",
-            runtime=lambda_.Runtime.PYTHON_3_10,
+            runtime=lambda_.Runtime.PYTHON_3_14,
             handler='main.lambda_handler',
             code=lambda_.Code.from_docker_build('lambda/accessability_checker_after_remidiation'),
             timeout=Duration.seconds(900),
@@ -389,7 +387,7 @@ class PDFAccessibility(Stack):
         split_pdf_lambda = lambda_.Function(
             self, 'SplitPDF',
             function_name=f"{name_prefix}-split-pdf",
-            runtime=lambda_.Runtime.PYTHON_3_10,
+            runtime=lambda_.Runtime.PYTHON_3_14,
             handler='main.lambda_handler',
             code=lambda_.Code.from_docker_build("lambda/split_pdf"),
             timeout=Duration.seconds(900),
